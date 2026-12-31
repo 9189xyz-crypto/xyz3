@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>xyz — Study platform</title>
+<meta name="claude:search" content="xyz is a study platform for first-year engineering courses: Calculus I, Physics I, Statics and Chemistry. Students solve multiple-choice questions with explanations and track the topics they have watched.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Cairo:wght@800&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--card:#fff;--ink:#1a1710;--mute:#6b6455;--line:#e3d3a3;--blue:#8a6500;--ok:#14804a;--no:#c0362c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#12100a;--ink:#f7f0dc;--mute:#b8ad8e;--line:#4a3d17;--blue:#e3b53c;--ok:#5ed39a;--no:#ff8c82}}
+:root[data-theme=dark]{--bg:#000;--card:#12100a;--ink:#f7f0dc;--mute:#b8ad8e;--line:#4a3d17;--blue:#e3b53c;--ok:#5ed39a;--no:#ff8c82}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',sans-serif}
+main,header{max-width:760px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1,h2,.logo{font-family:'Bricolage Grotesque',sans-serif;line-height:1.15}
+.logo{font-size:2rem;font-weight:800;color:var(--blue);cursor:pointer;background:none;border:0;padding:0}
+button,a.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 14px;cursor:pointer;text-decoration:none}
+button:hover,a.btn:hover{border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;width:100%;text-align:center;padding:24px 10px}
+.sym{font:800 2.2rem 'Bricolage Grotesque';color:var(--blue);width:64px;flex:none;text-align:center}
+small,.mute{color:var(--mute)}
+.row,#theme{transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+#theme:hover,#theme:focus-visible,#theme:active,.row:hover,.row:focus-visible,.row:active{transform:translateY(-6px);box-shadow:0 12px 24px color-mix(in srgb,var(--blue) 30%,transparent)}
+@media(prefers-reduced-motion:reduce){.row,#theme{transition:none}}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+[aria-pressed=true]{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:12px}
+.q button{display:block;width:100%;text-align:left;margin-top:8px}
+.q button.ok{border:2px solid var(--ok);color:var(--ok)}
+.q button.no{border:2px solid var(--no);color:var(--no)}
+.topic{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:12px 0}
+button,a.btn{transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+a.btn{display:inline-block}
+button:hover,button:focus-visible,button:active,a.btn:hover,a.btn:focus-visible,a.btn:active{transform:translateY(-4px);box-shadow:0 8px 18px color-mix(in srgb,var(--blue) 30%,transparent)}
+.q button:hover,.q button:focus-visible,.q button:active{transform:scale(1.02)}
+.q button:has(+button:hover),.q button:has(+button:active){transform:translateY(-5px)}
+.q button:hover+button,.q button:active+button{transform:translateY(5px)}
+.q button:not(.ok):not(.no):hover,.q button:not(.ok):not(.no):focus-visible,.q button:not(.ok):not(.no):active{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.q button{transition:transform .3s ease,background-color .3s ease,color .3s ease,box-shadow .3s ease}
+@media(prefers-reduced-motion:reduce){button,a.btn,.row,#theme{transition:none}.q button{transition:none}}
+</style>
+</head>
+<body>
+<header><button class="logo" id="home">xyz</button><button id="theme">Light / dark</button></header>
+<main id="app"></main>
+<script>
+// Each question: [text, [choices], correct index, explanation]
+const S=[
+{c:'MATH 101',n:'Calculus I',s:'∫',t:['Functions','Limits','Continuity','Differentiation','Applications','Series'],q:[
+['lim (x→0) sin(3x)/x equals',['0','1','3','1/3'],2,'sin(3x)/x = 3·sin(3x)/(3x), which tends to 3.'],
+['The derivative of x²·eˣ is',['2x·eˣ','eˣ(x² + 2x)','x²·eˣ','2x + eˣ'],1,'Product rule: 2x·eˣ + x²·eˣ.'],
+['The domain of ln(x − 2) is',['x > 0','x ≥ 2','x > 2','all real x'],2,'The argument must be positive: x − 2 > 0.'],
+['f(x) = x³ − 3x has a local minimum at',['x = −1','x = 0','x = 1','x = 3'],2,'f′ = 0 at ±1, and f″(1) = 6 > 0.'],
+['The coefficient of x² in the Maclaurin series of eˣ is',['1','2','1/2','1/6'],2,'The term is x²/2!.']]},
+{c:'PHY 101',n:'Physics I',s:'Φ',t:['Dimensions','Elasticity','Hydrostatics','Simple harmonic motion','Waves','Sound and Doppler effect'],q:[
+['The dimensions of pressure are',['M L T⁻²','M L⁻¹ T⁻²','M L² T⁻²','M L⁻² T⁻¹'],1,'Force (MLT⁻²) divided by area (L²).'],
+['Young’s modulus equals',['strain / stress','stress × strain','stress / strain','force × length'],2,'It is the ratio of tensile stress to tensile strain.'],
+['In a mass–spring system, making the mass 4 times larger makes the period',['4 times larger','2 times larger','half','unchanged'],1,'T = 2π√(m/k), so T scales with √m.'],
+['A wave has f = 50 Hz and λ = 4 m. Its speed is',['12.5 m/s','54 m/s','200 m/s','0.08 m/s'],2,'v = fλ = 200 m/s.'],
+['A source moves toward a still observer. The observed frequency is',['higher','lower','the same','zero'],0,'Wavefronts are compressed ahead of the source.']]},
+{c:'GE 104',n:'Statics',s:'<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M15.5 17 20 20M15.5 23 20 20M4 20V4M1 8.5 4 4l3 4.5M4 20 18 6M12.5 6H18v5.5"/></svg>',t:['Vectors','Moments and couples','Equilibrium','Supports','Trusses','Centroids and inertia','Friction'],q:[
+['The resultant of perpendicular forces 3 N and 4 N is',['1 N','5 N','7 N','12 N'],1,'√(3² + 4²) = 5 N.'],
+['A 20 N force acts 0.5 m (perpendicular distance) from a point. The moment is',['40 N·m','20.5 N·m','10 N·m','0'],2,'M = F·d = 10 N·m.'],
+['A fixed support in 2D has how many reactions?',['1','2','3','4'],2,'Two force components and one moment.'],
+['The centroid of a triangle lies how far above its base?',['h/2','h/3','h/4','2h/3'],1,'It is one third of the height from the base.'],
+['A 100 N block on a level surface has μs = 0.3. The maximum static friction is',['3 N','30 N','100 N','333 N'],1,'F = μs·N = 30 N.']]},
+{c:'CHEM 101',n:'Chemistry',s:'<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.5 10a1.4 1.4 0 0 0 1.2 2h12.6a1.4 1.4 0 0 0 1.2-2L14 9V3M7.5 14.5h9"/></svg>',t:['Gases','Solutions','Pollution','Thermochemistry','Electrochemical cells','Lubricants'],q:[
+['At constant temperature, doubling the pressure of an ideal gas makes its volume',['double','half','four times','unchanged'],1,'Boyle’s law: PV is constant.'],
+['Molarity is moles of solute per',['kg of solvent','litre of solution','litre of solvent','mole of solution'],1,'M = n / V of solution in litres.'],
+['An exothermic reaction has',['ΔH > 0','ΔH = 0','ΔH < 0','no enthalpy change'],2,'Heat is released, so enthalpy decreases.'],
+['In a galvanic cell, oxidation happens at the',['anode','cathode','salt bridge','voltmeter'],0,'The anode loses electrons.'],
+['Which gas is a main cause of acid rain?',['N₂','He','SO₂','H₂'],2,'SO₂ forms sulfurous and sulfuric acid in the air.']]}];
+const app=document.getElementById('app');
+let cur=null,tab='q',ans={},seen={};
+try{seen=JSON.parse(localStorage.getItem('xyz-seen'))||{}}catch(e){}
+function draw(){
+ if(cur===null){
+  app.innerHTML='<h1 lang="ar" dir="rtl" style="font-family:Cairo,sans-serif;text-align:center;color:var(--blue);text-shadow:0 0 8px color-mix(in srgb,#e3b53c 80%,transparent),0 0 24px color-mix(in srgb,#e3b53c 60%,transparent)">اختار وانت مطمن يا هندسة</h1><div class="grid">'+S.map((s,i)=>`<button class="row" data-s="${i}"><span class="sym">${s.s}</span><span><b>${s.n}</b><br><small>${s.c}, ${s.q.length} questions, ${s.t.length} topics</small></span></button>`).join('')+'</div>';return}
+ const s=S[cur],a=ans[cur]||(ans[cur]={});
+ let h=`<button data-back>← All subjects</button><h2>${s.n}</h2><div class="tabs"><button data-t="q" aria-pressed="${tab=='q'}">Questions</button><button data-t="v" aria-pressed="${tab=='v'}">Explanations</button></div>`;
+ if(tab=='q'){
+  const done=Object.keys(a).length,score=Object.keys(a).filter(k=>a[k]==s.q[k][2]).length;
+  h+=`<p class="mute">Score ${score} of ${done} answered <button data-r>Start over</button></p>`;
+  h+=s.q.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<button data-q="${i}" data-o="${j}" class="${i in a?(j==q[2]?'ok':a[i]==j?'no':''):''}">${o}${i in a&&j==q[2]?' ✓':a[i]===j?' ✗':''}</button>`).join('')}${i in a?`<p>${q[3]}</p>`:''}</div>`).join('');
+ }else h+=s.t.map((t,i)=>{const k=cur+'-'+i;return`<div class="topic"><b>${t}</b><span><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(s.n+' '+t+' explained')}">Find videos</a> <button data-w="${k}" aria-pressed="${!!seen[k]}">${seen[k]?'Watched':'Mark watched'}</button></span></div>`}).join('');
+ app.innerHTML=h;
+}
+app.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('back' in d){cur=null;scrollTo(0,0)}
+ if(d.s){cur=+d.s;tab='q';scrollTo(0,0)}
+ if(d.t)tab=d.t;
+ if(d.q&&!(d.q in ans[cur]))ans[cur][d.q]=+d.o;
+ if('r' in d)ans[cur]={};
+ if(d.w){seen[d.w]=!seen[d.w];try{localStorage.setItem('xyz-seen',JSON.stringify(seen))}catch(x){}}
+ draw();
+};
+document.getElementById('home').onclick=()=>{cur=null;draw()};
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
+draw();
+</script>
+</body>
+</html>
